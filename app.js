@@ -57,7 +57,7 @@ async function removeBgNow(){
     }
     const blob=await removeBackgroundFn(photoFile,{
       model:"isnet_quint8",
-      output:{format:"image/png",type:"foreground"},
+      output:{format:"image/png"},
       progress:(key,current,total)=>{
         if(total>0){
           const pct=Math.min(100,Math.round(current/total*100));
