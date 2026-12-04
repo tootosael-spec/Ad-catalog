@@ -5,3 +5,5 @@
 .template-thumb{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:9px}
 .template-card span{font-size:12px;font-weight:800;line-height:1.5}
 @media(min-width:900px){.template-gallery{grid-template-columns:repeat(3,minmax(0,1fr));max-height:650px}}
+
+#template[hidden]{display:none!important}
