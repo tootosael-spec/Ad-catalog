@@ -7,3 +7,33 @@
 @media(min-width:900px){.template-gallery{grid-template-columns:repeat(3,minmax(0,1fr));max-height:650px}}
 
 #template[hidden]{display:none!important}
+
+body{background:radial-gradient(circle at 50% 0,#263957 0,#101827 38%,#eef1f6 38.2%);min-height:100vh}
+header{background:transparent;border:0;max-width:1220px;margin:auto;padding:22px 20px 8px}
+header .brand{font-size:27px}header span{color:#d9c89f}
+.studio{max-width:1120px;margin:18px auto 38px;padding:0 16px;display:grid;grid-template-columns:.8fr 1.2fr;gap:28px;align-items:start}
+.phone-stage{display:flex;flex-direction:column;align-items:center;gap:15px;position:sticky;top:16px}
+.phone-shell{width:min(100%,340px);padding:11px;border-radius:42px;background:linear-gradient(145deg,#dce1e8,#525c6d 18%,#111722 38%,#313b4c);box-shadow:0 25px 65px #050b18a8,inset 0 0 0 2px #ffffff55;position:relative}
+.phone-camera{position:absolute;z-index:3;top:17px;left:50%;transform:translateX(-50%);width:82px;height:17px;border-radius:20px;background:#090d14}
+.phone-screen{overflow:hidden;border-radius:32px;background:#fff;position:relative;padding:26px 8px 16px}
+.phone-top{height:18px;display:flex;justify-content:space-between;padding:0 10px;font-size:10px;font-weight:800;color:#111}
+.phone-brand{text-align:center;font-size:14px;font-weight:900;color:#17263e;padding:5px 0 9px}
+.phone-screen canvas{width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;border-radius:5px;box-shadow:none;background:#15151b}
+.phone-bottom{height:13px;display:flex;justify-content:center;align-items:end}.phone-bottom span{width:82px;height:4px;border-radius:8px;background:#20242b}
+.phone-caption{color:#fff;text-align:center;display:grid;gap:4px}.phone-caption .eyebrow{color:#e2c98c}.phone-caption strong{font-size:17px}.phone-caption small{color:#c6cfdd}
+.wizard{background:#fff;border:1px solid #e1e6ef;border-radius:24px;padding:24px;box-shadow:0 16px 48px #0c183014}
+.wizard h1{font-size:25px;margin:6px 0 18px;color:#17243a}.wizard h2{font-size:19px;margin:18px 0 5px}
+.steps{display:flex;align-items:center;gap:8px;margin:15px 0 20px;color:#8a94a5;font-size:12px;font-weight:800}.steps i{height:1px;background:#dce2eb;flex:1}.step.active{color:#9b762e}.step.done{color:#188452}
+.template-gallery{grid-template-columns:repeat(2,minmax(0,1fr));max-height:560px;overflow:auto;gap:12px;padding:4px}
+.template-card{border-radius:16px;padding:7px;border:1px solid #e0e5ed;background:#fbfcfe;transition:.18s}.template-card.selected{border:2px solid #b18a3c;box-shadow:0 0 0 3px #b18a3c22;transform:translateY(-2px)}
+.template-thumb{aspect-ratio:4/5;object-fit:cover;border-radius:10px}.template-card span{font-size:12px}
+.wizard label{display:block;font-weight:800;font-size:14px;margin:14px 0;color:#26344a}.wizard input{margin-top:8px;padding:14px;border-radius:13px;background:#fbfcff}
+.wizard .grid{gap:12px}.hint{font-size:12px;line-height:1.8;color:#758197;margin:5px 0 14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.actions button{flex:1;min-width:130px}
+button{background:linear-gradient(110deg,#a77c2e,#d0ad62);color:#17130b;border-radius:13px;padding:14px 17px;font-weight:900}.secondary{background:#edf1f6;color:#26344a}
+.upload-card{border:2px dashed #c5ad77;background:#fbf8f0;border-radius:18px;padding:24px 15px;text-align:center;display:flex!important;flex-direction:column;align-items:center;gap:7px;cursor:pointer}
+.upload-card .upload-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#efe2c4;color:#785a23;font-size:30px}
+.upload-card small{color:#818b9b}.upload-card input{width:100%;border:0;background:transparent}
+.success-note{color:#18784a;font-weight:900;margin:18px 0 0}
+#status{font-size:13px;color:#16834a;min-height:22px;margin-top:12px}
+@media(max-width:760px){body{background:linear-gradient(#101827 0 360px,#eef1f6 360px)}header{padding:15px 16px 4px}.studio{grid-template-columns:1fr;gap:17px;margin:8px auto 25px}.phone-stage{position:relative;top:auto}.phone-shell{width:min(72vw,270px);border-radius:35px;padding:9px}.phone-screen{border-radius:27px;padding-top:24px}.phone-caption{margin-bottom:3px}.wizard{padding:18px;border-radius:21px}.wizard h1{font-size:22px}.template-gallery{max-height:480px;grid-template-columns:repeat(2,minmax(0,1fr))}}
