@@ -6,14 +6,14 @@ const T=[
 ['أخضر طبيعي','#164c39','#eaffd8'],['أزرق بحري','#103f52','#e4fbff'],['أحمر كلاسيكي','#9e252b','#fff0d5'],['لافندر','#ded8ff','#38285e'],['رملي دافئ','#ead8bd','#563b24'],
 ['ليموني','#dbe85b','#27340d'],['فضي عصري','#424b5a','#fff'],['تركواز','#087e83','#e9ffff'],['بني قهوة','#4b3028','#fff0dc'],['أرجواني جريء','#841d72','#fff0fa']];
 const labels=['ليلة فاخرة','ذهبي ملكي','أحمر ناري','نعناع منعش','أزرق كهربائي','وردي ناعم','أسود أنيق','برتقالي حيوي','بنفسجي ملكي','أبيض عصري','أخضر طبيعي','أزرق بحري','أحمر كلاسيكي','لافندر','رملي دافئ','ليموني','فضي عصري','تركواز','بني قهوة','أرجواني جريء'];
-let selected=0,photo=null,photoURL=null;
+let selected=0,photo=null,photoURL=null,originalPhoto=null,removeBgFn=null,photoIsCutout=false,processing=false;
 const round=(x,y,w,h,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
 const circle=(x,y,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()};
 const txt=(s,x,y,size,color,weight='700',align='center')=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial';ctx.textAlign=align;ctx.direction='rtl';ctx.fillText(s,x,y)};
 const fit=(s,max,size)=>{ctx.font='900 '+size+'px Arial';while(ctx.measureText(s).width>max&&size>34){size-=2;ctx.font='900 '+size+'px Arial'}return size};
 const photoBox=(x,y,w,h,shape='round',bg='#fff')=>{
- if(shape==='circle'){circle(x+w/2,y+h/2,Math.min(w,h)/2,bg);if(photo){let s=Math.min(w/photo.width,h/photo.height),dw=photo.width*s,dh=photo.height*s;ctx.save();ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2-8,0,Math.PI*2);ctx.clip();ctx.drawImage(photo,x+(w-dw)/2,y+(h-dh)/2,dw,dh);ctx.restore()}else txt('صورة المنتج',x+w/2,y+h/2+12,32,'#777');return}
- round(x,y,w,h,shape==='square'?8:38,bg);
+ if(shape==='circle'){if(!photoIsCutout)circle(x+w/2,y+h/2,Math.min(w,h)/2,bg);if(photo){let s=Math.min(w/photo.width,h/photo.height),dw=photo.width*s,dh=photo.height*s;ctx.save();ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2-8,0,Math.PI*2);ctx.clip();ctx.drawImage(photo,x+(w-dw)/2,y+(h-dh)/2,dw,dh);ctx.restore()}else txt('صورة المنتج',x+w/2,y+h/2+12,32,'#777');return}
+ if(!photoIsCutout)round(x,y,w,h,shape==='square'?8:38,bg);
  if(photo){let pad=28,s=Math.min((w-pad*2)/photo.width,(h-pad*2)/photo.height),dw=photo.width*s,dh=photo.height*s;ctx.drawImage(photo,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}else{circle(x+w/2,y+h/2,Math.min(w,h)*.17,'#d9dde5');txt('＋',x+w/2,y+h/2+26,100,'#8490a0');txt('صورتك هنا',x+w/2,y+h/2+105,30,'#758195')}
 };
 const common=()=>{const [name,bg,accent]=T[selected],light=['#d9f3e8','#f7dce8','#f5f5f2','#ded8ff','#ead8bd','#dbe85b'].includes(bg),ink=light?'#172337':'#fff';return{name,bg,accent,ink,light}};
@@ -45,7 +45,21 @@ function draw(){
 }
 function renderRail(){const rail=$('rail');rail.innerHTML='';T.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='slide'+(i===selected?' active':'');b.innerHTML='<div class="art" style="--bg:'+t[1]+';--fg:'+t[2]+'"><small>'+(['✦','★','٪','❀','◆'][i%5])+'</small><b>'+['عرض خاص','جديد اليوم','فرصة ذهبية','اختيارك','تخفيض'][i%5]+'</b><span>'+['خصم 30٪','سعر مميز','لفترة محدودة','وصل حديثاً'][i%4]+'</span></div><small>'+String(i+1).padStart(2,'0')+' • '+labels[i]+'</small>';b.addEventListener('click',()=>{selected=i;document.querySelectorAll('.slide').forEach((el,j)=>el.classList.toggle('active',j===i));$('counter').textContent=(i+1)+' / 20';draw()});rail.appendChild(b)})}
 ['product','store','old','price','tag'].forEach(id=>$(id).addEventListener('input',draw));
-$('image').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('اختر ملف صورة صالحاً');return}if(photoURL)URL.revokeObjectURL(photoURL);photoURL=URL.createObjectURL(file);const im=new Image();im.onload=()=>{photo=im;$('filename').textContent=file.name;draw()};im.onerror=()=>alert('تعذر فتح الصورة');im.src=photoURL});
+const status=$('removeStatus'),statusText=$('removeStatusText'),statusBar=$('removeProgress');
+function setStatus(message,percent=null,state='loading'){status.hidden=false;status.dataset.state=state;statusText.textContent=message;if(percent!==null){statusBar.hidden=false;statusBar.value=percent}else statusBar.hidden=true}
+function loadImage(blob){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(blob),im=new Image();im.onload=()=>resolve({im,url});im.onerror=reject;im.src=url})}
+async function autoRemoveBackground(file){
+ processing=true;photoIsCutout=false;
+ setStatus('الرجاء الانتظار، جارٍ إزالة خلفية الصورة...',2);
+ try{
+  if(!removeBgFn){setStatus('جارٍ تجهيز أداة إزالة الخلفية لأول مرة...',4);const mod=await import('https://esm.sh/@imgly/background-removal@1.7.0?bundle');removeBgFn=mod.default||mod.removeBackground;if(typeof removeBgFn!=='function')throw new Error('تعذر تحميل أداة إزالة الخلفية');}
+  const result=await removeBgFn(file,{model:'isnet_quint8',output:{format:'image/png'},progress:(key,current,total)=>{const p=total?Math.min(95,Math.round(current/total*90)+5):null;setStatus('جارٍ إزالة الخلفية... قد يستغرق ذلك بعض الوقت',p)}});
+  const loaded=await loadImage(result);if(photoURL)URL.revokeObjectURL(photoURL);photoURL=loaded.url;photo=loaded.im;photoIsCutout=true;
+  setStatus('تمت إزالة الخلفية بنجاح ✓',100,'success');$('filename').textContent=file.name+' • خلفية شفافة';draw();
+ }catch(err){console.error('Background removal failed:',err);photo=originalPhoto;photoIsCutout=false;setStatus('تعذرت إزالة الخلفية. احتفظنا بالصورة الأصلية.',null,'error');draw();}
+ finally{processing=false}
+}
+$('image').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('اختر ملف صورة صالحاً');return}if(file.size>15*1024*1024){alert('اختر صورة أقل من 15 ميجابايت لتناسب الجوال');e.target.value='';return}const loaded=await loadImage(file).catch(()=>null);if(!loaded){setStatus('تعذر فتح الصورة. جرّب صورة أخرى.',null,'error');return}if(photoURL)URL.revokeObjectURL(photoURL);photoURL=loaded.url;originalPhoto=loaded.im;photo=loaded.im;photoIsCutout=false;$('filename').textContent=file.name;draw();await autoRemoveBackground(file)});
 const blob=()=>new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
 $('download').addEventListener('click',async()=>{const b=await blob();if(!b)return;const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='اعلان-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)});
 $('share').addEventListener('click',async()=>{const b=await blob();if(!b)return;const file=new File([b],'اعلاني.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'إعلاني'});else $('download').click()}catch(err){if(err.name!=='AbortError')alert('تعذرت المشاركة. نزّل الصورة ثم شاركها من المعرض.')}});
