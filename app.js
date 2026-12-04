@@ -40,15 +40,15 @@ async function loadProduct(img){
   $("removeBg").disabled=true;
   try{
     if(!removeProductBackground){
-      const mod=await import("https://cdn.jsdelivr.net/gh/tootosael-spec/Ad-catalog@main/background-removal.js");
+      const mod=await import("https://cdn.jsdelivr.net/gh/tootosael-spec/Ad-catalog@8d8204e63192147e7722c2576489cec56eb1f54b/background-removal.js");
       removeProductBackground=mod.removeProductBackground;
     }
     cutout=await removeProductBackground(img,p=>{$("status").textContent=p>0?"جارٍ تنزيل نموذج العزل: "+p+"%":"جارٍ تجهيز نموذج العزل المحلي…"});
     $("status").textContent="تم عزل المنتج على جهازك. لم تُرسل الصورة إلى الخادم.";
   }catch(error){
     console.error(error);
-    cutout=removeWhiteBackground(img);
-    $("status").textContent="تعذر تشغيل العزل الذكي على هذا الجهاز؛ استخدمنا العزل البسيط للخلفية البيضاء. "+(error?.message||"");
+    cutout=photo;
+    $("status").textContent="تعذر عزل المنتج؛ أبقينا الصورة الأصلية دون تغيير. تحقق من الاتصال ثم أعد المحاولة. "+(error?.message||"");
   }finally{
     $("removeBg").disabled=false;
     draw();
