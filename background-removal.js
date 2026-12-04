@@ -79,9 +79,13 @@ export async function removeProductBackground(image, onProgress) {
   const std = [0.229, 0.224, 0.225];
   const plane = 320 * 320;
 
+  let maxPixel = 0;
+  for (let j = 0; j < inputPixels.length; j += 4) {
+    maxPixel = Math.max(maxPixel, inputPixels[j] / 255, inputPixels[j + 1] / 255, inputPixels[j + 2] / 255);
+  }
+  maxPixel = Math.max(1e-6, maxPixel);
   for (let i = 0; i < plane; i++) {
     const p = i * 4;
-    const maxPixel = Math.max(1e-6, (() => { let m = 0; for (let j = 0; j < inputPixels.length; j += 4) m = Math.max(m, inputPixels[j] / 255, inputPixels[j + 1] / 255, inputPixels[j + 2] / 255); return m; })());
     const r = (inputPixels[p] / 255) / maxPixel;
     const g = (inputPixels[p + 1] / 255) / maxPixel;
     const bl = (inputPixels[p + 2] / 255) / maxPixel;
