@@ -2,19 +2,43 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><meta name="description" content="صمّم إعلان منتجك باحتراف وشاركه عبر واتساب">
+<meta name="theme-color" content="#101827"><meta name="description" content="صمم إعلان منتجك بقوالب احترافية جاهزة">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
-<title>ونسعّر | استوديو الإعلانات</title>
+<title>ونسعّر | صانع الإعلانات</title>
 </head>
 <body>
-<header><div class="brand">✦ ونسعّر</div><span>استوديو تصميم إعلانات المنتجات</span></header>
-<main class="studio">
-<section class="phone-stage"><div class="phone-shell"><div class="phone-camera"></div><div class="phone-screen"><div class="phone-top"><span>9:41</span><span>● ● ●</span></div><div class="phone-brand">✦ ونسعّر</div><canvas id="ad" width="1080" height="1350"></canvas><div class="phone-bottom"><span></span></div></div></div><div class="phone-caption"><span class="eyebrow">معاينة مباشرة</span><strong>شاهد إعلانك داخل الجوال</strong><small>يتغير التصميم تلقائياً مع اختياراتك</small></div></section>
-<section class="wizard panel"><div class="eyebrow">استوديو ونسعّر</div><h1>صمّم إعلانك بخطوات بسيطة</h1><div class="steps"><span class="step active" id="stepMark1">١ القالب</span><i></i><span class="step" id="stepMark2">٢ البيانات</span><i></i><span class="step" id="stepMark3">٣ الصورة</span></div>
-<section id="stepTemplate" class="wizard-step"><h2>اختر القالب الذي يجذب عميلك</h2><p class="hint">اختر التصميم المناسب، ثم أضف بيانات منتجك.</p><div id="templateGallery" class="template-gallery" aria-label="مكتبة القوالب الإعلانية"></div><select id="template" hidden aria-hidden="true"></select></section>
-<section id="stepData" class="wizard-step" hidden><h2>أدخل بيانات العرض</h2><p class="hint">اكتب المعلومات التي تريد ظهورها على الإعلان.</p><label>اسم المنتج<input id="name" placeholder="مثال: قهوة عربية"></label><div class="grid"><label>السعر قبل العرض<input id="oldPrice" type="number" min="0" placeholder="30"></label><label>السعر بعد العرض<input id="newPrice" type="number" min="0" placeholder="20"></label></div><label>اسم المحل<input id="store" placeholder="اسم المحل أو المتجر"></label><label>عبارة العرض (اختياري)<input id="tagline" value="عرض خاص لفترة محدودة"></label><div class="actions"><button id="nextToPhoto" type="button">التالي: أضف صورة المنتج ←</button><button id="backToTemplates" class="secondary" type="button">رجوع للقوالب</button></div></section>
-<section id="stepPhoto" class="wizard-step" hidden><h2>أضف صورة المنتج</h2><p class="hint">هذه آخر خطوة. اختر صورة واضحة، وسنضعها داخل القالب الذي اخترته.</p><label class="upload-card"><span class="upload-icon">＋</span><strong>اضغط لاختيار صورة المنتج</strong><small>JPG أو PNG من جوالك</small><input id="photo" type="file" accept="image/*"></label><div class="actions bg-actions"><button id="removeBgBtn" type="button" disabled>✦ إزالة الخلفية</button><button id="downloadCutout" class="secondary" type="button" disabled>تحميل PNG شفاف</button></div><p class="hint">إزالة الخلفية تتم داخل متصفحك دون رفع الصورة. قد يستغرق أول استخدام وقتاً لتنزيل مكونات الذكاء الاصطناعي.</p><div class="actions"><button id="backToData" class="secondary" type="button">رجوع للبيانات</button></div></section>
-<div class="final-actions" id="finalActions" hidden><p class="success-note">إعلانك جاهز! نزّله أو شاركه.</p><div class="actions"><button id="download" type="button">تنزيل الإعلان PNG</button><button id="share" class="secondary" type="button">مشاركة الإعلان</button><button id="save" class="secondary" type="button">حفظ البيانات</button></div></div><p id="status" aria-live="polite"></p></section></main>
-<footer>صورك وتصاميمك تبقى على جهازك — لا نرفع صور المنتجات إلى خادم.</footer>
+<header><a class="brand" href="./">✦ ونسعّر</a><span>استوديو إعلانات المنتجات</span></header>
+<main class="app">
+<section class="preview-column">
+<div class="preview-title"><span>معاينة مباشرة</span><b>إعلانك داخل إطار الجوال</b></div>
+<div class="device"><div class="device-top"><span>9:41</span><span>● ● ●</span></div><div class="device-brand">ونسعّر <i>✦</i></div><canvas id="ad" width="1080" height="1350"></canvas><div class="device-home"></div></div>
+<div class="preview-foot">تظهر صورة المنتج في منتصف الإعلان وبحجم بارز</div>
+</section>
+<section class="work-panel">
+<div class="intro"><span class="kicker">اصنع إعلاناً يلفت الانتباه</span><h1>إعلان احترافي… بدون مصمم</h1><p>اختر تصميماً جاهزاً، أدخل بيانات العرض، ثم أضف صورة منتجك.</p></div>
+<div class="progress"><span id="progress1" class="current">01 <small>التصميم</small></span><i></i><span id="progress2">02 <small>البيانات</small></span><i></i><span id="progress3">03 <small>الصورة</small></span></div>
+<section id="step1" class="step-panel">
+<div class="section-heading"><div><span class="number">01</span><h2>اختر قالب الإعلان</h2></div><small>نماذج جاهزة قابلة للتغيير</small></div>
+<div id="templateGallery" class="gallery"></div>
+</section>
+<section id="step2" class="step-panel" hidden>
+<div class="section-heading"><div><span class="number">02</span><h2>بيانات الإعلان</h2></div><small>تقدر تعدلها لاحقاً</small></div>
+<label>اسم المنتج<input id="name" placeholder="مثال: قهوة عربية فاخرة"></label>
+<div class="field-row"><label>السعر قبل العرض<input id="oldPrice" inputmode="decimal" placeholder="30"></label><label>السعر بعد العرض<input id="newPrice" inputmode="decimal" placeholder="20"></label></div>
+<label>اسم المحل<input id="store" placeholder="اسم المحل"></label>
+<label>عبارة العرض <em>اختياري</em><input id="tagline" value="عرض خاص لفترة محدودة"></label>
+<div class="buttons"><button id="toStep3">التالي: إضافة الصورة</button><button id="back1" class="light">رجوع للقوالب</button></div>
+</section>
+<section id="step3" class="step-panel" hidden>
+<div class="section-heading"><div><span class="number">03</span><h2>أضف صورة المنتج</h2></div><small>آخر خطوة</small></div>
+<label class="upload-box" for="photo"><span class="upload-symbol">＋</span><b>اضغط لاختيار صورة المنتج</b><small>اختر صورة واضحة من ألبوم جوالك</small><input id="photo" type="file" accept="image/*"></label>
+<div class="photo-actions"><button id="removeBg" class="light" disabled>إزالة خلفية الصورة</button><small>اختياري — تتم المعالجة على جهازك</small></div>
+<div class="buttons"><button id="download">تنزيل الإعلان بجودة عالية</button><button id="share" class="light">مشاركة الإعلان</button></div>
+<div class="buttons"><button id="back2" class="light">رجوع للبيانات</button></div>
+</section>
+<p id="status" aria-live="polite"></p>
+</section>
+</main>
+<footer>تصميم الإعلان ومعالجة الصورة يتمان على جهازك.</footer>
 <script src="app.js"></script>
 </body></html>
