@@ -111,8 +111,12 @@ export async function removeProductBackground(image, onProgress) {
   }
   maskCtx.putImageData(maskImage, 0, 0);
 
-  const width = image.naturalWidth || image.width;
-  const height = image.naturalHeight || image.height;
+  const sourceWidth = image.naturalWidth || image.width;
+  const sourceHeight = image.naturalHeight || image.height;
+  // The ad canvas is 1080px wide; cap the cutout to protect mobile memory.
+  const scale = Math.min(1, 1600 / Math.max(sourceWidth, sourceHeight));
+  const width = Math.max(1, Math.round(sourceWidth * scale));
+  const height = Math.max(1, Math.round(sourceHeight * scale));
   const outputCanvas = document.createElement("canvas");
   outputCanvas.width = width;
   outputCanvas.height = height;
