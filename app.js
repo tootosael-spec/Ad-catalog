@@ -40,7 +40,7 @@ async function loadProduct(img){
   $("removeBg").disabled=true;
   try{
     if(!removeProductBackground){
-      const mod=await import("./background-removal.js");
+      const mod=await import("https://cdn.jsdelivr.net/gh/tootosael-spec/Ad-catalog@main/background-removal.js");
       removeProductBackground=mod.removeProductBackground;
     }
     cutout=await removeProductBackground(img,p=>{$("status").textContent=p>0?"جارٍ تنزيل نموذج العزل: "+p+"%":"جارٍ تجهيز نموذج العزل المحلي…"});
