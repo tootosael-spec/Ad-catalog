@@ -11,7 +11,26 @@ const smartMap={grocery:8,beauty:0,electronics:4,fashion:15,home:7,restaurant:9,
 function setMode(next){mode=next;$("smartMode").classList.toggle("active",mode==="smart");$("manualMode").classList.toggle("active",mode==="manual");$("manualControls").hidden=mode!=="manual";$("smartHint").hidden=mode!=="smart";draw()}
 $("smartMode").onclick=()=>setMode("smart");$("manualMode").onclick=()=>setMode("manual");
 function selected(){return mode==="smart"?(smartMap[$("category").value]??0):Number($("template").value||0)}
-function roundRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function roundRect(x,y,w,h,r,color){
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  const radius=Math.max(0,Math.min(r,Math.abs(w)/2,Math.abs(h)/2));
+  if(typeof ctx.roundRect==="function"){
+    ctx.roundRect(x,y,w,h,radius);
+  }else{
+    ctx.moveTo(x+radius,y);
+    ctx.lineTo(x+w-radius,y);
+    ctx.arcTo(x+w,y,x+w,y+radius,radius);
+    ctx.lineTo(x+w,y+h-radius);
+    ctx.arcTo(x+w,y+h,x+w-radius,y+h,radius);
+    ctx.lineTo(x+radius,y+h);
+    ctx.arcTo(x,y+h,x,y+h-radius,radius);
+    ctx.lineTo(x,y+radius);
+    ctx.arcTo(x,y,x+radius,y,radius);
+    ctx.closePath();
+  }
+  ctx.fill();
+}
 function removeWhiteBackground(img){const max=1000,s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*s)),h=Math.max(1,Math.round(img.naturalHeight*s));const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;const x=tmp.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,w,h);let d;try{d=x.getImageData(0,0,w,h)}catch(e){return tmp}const p=d.data,n=w*h,seen=new Uint8Array(n),q=new Int32Array(n),bg=i=>{let k=i*4,r=p[k],g=p[k+1],b=p[k+2];return p[k+3]>10&&Math.min(r,g,b)>180&&Math.max(r,g,b)-Math.min(r,g,b)<65&&(r+g+b)/3>208};let head=0,tail=0;function add(i){if(i>=0&&i<n&&!seen[i]&&bg(i)){seen[i]=1;q[tail++]=i}}for(let xx=0;xx<w;xx++){add(xx);add((h-1)*w+xx)}for(let yy=1;yy<h-1;yy++){add(yy*w);add(yy*w+w-1)}while(head<tail){let i=q[head++],xx=i%w;if(xx)add(i-1);if(xx<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w)}for(let i=0;i<n;i++)if(seen[i])p[i*4+3]=0;x.putImageData(d,0,0);return tmp}
 async function loadProduct(img){
   photo=img;
