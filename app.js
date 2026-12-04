@@ -53,11 +53,11 @@ function draw(){
  ctx.fillStyle="#17120b";ctx.font="bold 66px sans-serif";ctx.fillText((now||"السعر")+(now?" ر.س":""),540,1225);
  ctx.fillStyle=light?"#5b5142":"#ffffffa8";ctx.font="24px sans-serif";ctx.fillText("سارع بالاستفادة من العرض",540,1320);
 }
-["name","store","oldPrice","newPrice","tagline","template","accent","removeBg"].forEach(id=>$(id).addEventListener("input",draw));
+["name","store","oldPrice","newPrice","tagline","template","removeBg"].forEach(id=>$(id).addEventListener("input",draw));
 $("photo").addEventListener("change",e=>{let f=e.target.files[0];if(!f)return;let im=new Image();im.onload=()=>loadProduct(im);im.src=URL.createObjectURL(f)});
 $("removeBg").addEventListener("change",()=>{if(photo)loadProduct(photo)});
 $("download").onclick=()=>{draw();let a=document.createElement("a");a.download="ونسعر-اعلان.png";a.href=c.toDataURL("image/png");a.click();$("status").textContent="تم تجهيز صورة الإعلان بجودة عالية."};
 $("share").onclick=async()=>{draw();c.toBlob(async b=>{let f=new File([b],"ad.png",{type:"image/png"});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:"إعلان المنتج"});$("status").textContent="تم فتح نافذة المشاركة."}catch(e){}}else{$("download").click();$("status").textContent="نزّل الصورة ثم أرسلها عبر واتساب."}},"image/png")};
-$("save").onclick=()=>{try{localStorage.setItem("ad-catalog-settings",JSON.stringify({name:$("name").value,store:$("store").value,old:$("oldPrice").value,now:$("newPrice").value,tag:$("tagline").value,t:$("template").value,accent:$("accent").value,removeBg:$("removeBg").checked}));$("status").textContent="تم حفظ بيانات التصميم على جهازك."}catch(e){$("status").textContent="تعذر الحفظ في مساحة المتصفح."}};
-try{let s=JSON.parse(localStorage.getItem("ad-catalog-settings")||"null");if(s){$("name").value=s.name||"";$("store").value=s.store||"";$("oldPrice").value=s.old||"";$("newPrice").value=s.now||"";$("tagline").value=s.tag||$("tagline").value;$("template").value=s.t||0;$("accent").value=s.accent||"#f5b700";$("removeBg").checked=s.removeBg!==false}}catch(e){}
+$("save").onclick=()=>{try{localStorage.setItem("ad-catalog-settings",JSON.stringify({name:$("name").value,store:$("store").value,old:$("oldPrice").value,now:$("newPrice").value,tag:$("tagline").value,t:$("template").value,removeBg:$("removeBg").checked}));$("status").textContent="تم حفظ بيانات التصميم على جهازك."}catch(e){$("status").textContent="تعذر الحفظ في مساحة المتصفح."}};
+try{let s=JSON.parse(localStorage.getItem("ad-catalog-settings")||"null");if(s){$("name").value=s.name||"";$("store").value=s.store||"";$("oldPrice").value=s.old||"";$("newPrice").value=s.now||"";$("tagline").value=s.tag||$("tagline").value;$("template").value=s.t||0;$("removeBg").checked=s.removeBg!==false}}catch(e){}
 draw();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
