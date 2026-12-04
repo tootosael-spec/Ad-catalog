@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id),canvas=$("ad"),ctx=canvas.getContext("2d");
 let photo=null,cutout=null,mode="smart";
+let removeProductBackground=null;
 const palettes=[
 ["#101014","#292333","#f6c75b"],["#071426","#173b65","#75c9ff"],["#061b16","#155b43","#79e0a8"],["#250b12","#711c31","#ffb0a2"],["#081b32","#164f83","#55d7ff"],["#190c2c","#49216e","#d4a5ff"],["#101114","#33363d","#d6d9df"],["#21170f","#725039","#f1cf9b"],["#2b0808","#841d1d","#ffbd69"],["#062126","#12616b","#7ce6df"],["#1c2028","#596273","#e9edf5"],["#100d09","#49371c","#e9bd64"],["#082016","#245c37","#c1e88b"],["#0c1230","#303d80","#aab8ff"],["#201207","#67401f","#e9a45e"],["#2a1020","#773b60","#ffc0dc"],["#e9e5dc","#fffdf7","#b38a42"],["#091326","#1c3455","#c1a66b"],["#21130d","#74412c","#f2a36d"],["#171027","#3d2b66","#e8bd64"]];
 const templates=[
@@ -12,7 +13,28 @@ $("smartMode").onclick=()=>setMode("smart");$("manualMode").onclick=()=>setMode(
 function selected(){return mode==="smart"?(smartMap[$("category").value]??0):Number($("template").value||0)}
 function roundRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function removeWhiteBackground(img){const max=1000,s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*s)),h=Math.max(1,Math.round(img.naturalHeight*s));const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;const x=tmp.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,w,h);let d;try{d=x.getImageData(0,0,w,h)}catch(e){return tmp}const p=d.data,n=w*h,seen=new Uint8Array(n),q=new Int32Array(n),bg=i=>{let k=i*4,r=p[k],g=p[k+1],b=p[k+2];return p[k+3]>10&&Math.min(r,g,b)>180&&Math.max(r,g,b)-Math.min(r,g,b)<65&&(r+g+b)/3>208};let head=0,tail=0;function add(i){if(i>=0&&i<n&&!seen[i]&&bg(i)){seen[i]=1;q[tail++]=i}}for(let xx=0;xx<w;xx++){add(xx);add((h-1)*w+xx)}for(let yy=1;yy<h-1;yy++){add(yy*w);add(yy*w+w-1)}while(head<tail){let i=q[head++],xx=i%w;if(xx)add(i-1);if(xx<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w)}for(let i=0;i<n;i++)if(seen[i])p[i*4+3]=0;x.putImageData(d,0,0);return tmp}
-function loadProduct(img){photo=img;cutout=$("removeBg").checked?removeWhiteBackground(img):img;draw()}
+async function loadProduct(img){
+  photo=img;
+  cutout=img;
+  if(!$("removeBg").checked){draw();return}
+  $("status").textContent="جارٍ تحميل أداة العزل المحلية لأول مرة… قد يستغرق ذلك بعض الوقت.";
+  $("removeBg").disabled=true;
+  try{
+    if(!removeProductBackground){
+      const mod=await import("./background-removal.js");
+      removeProductBackground=mod.removeProductBackground;
+    }
+    cutout=await removeProductBackground(img,p=>{$("status").textContent=p>0?"جارٍ تنزيل نموذج العزل: "+p+"%":"جارٍ تجهيز نموذج العزل المحلي…"});
+    $("status").textContent="تم عزل المنتج على جهازك. لم تُرسل الصورة إلى الخادم.";
+  }catch(error){
+    console.error(error);
+    cutout=removeWhiteBackground(img);
+    $("status").textContent="تعذر تشغيل العزل الذكي على هذا الجهاز؛ استخدمنا العزل البسيط للخلفية البيضاء. "+(error?.message||"");
+  }finally{
+    $("removeBg").disabled=false;
+    draw();
+  }
+}
 function drawBackground(t){const [a,b,g]=palettes[t.p],grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,a);grad.addColorStop(.55,b);grad.addColorStop(1,a);ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);let glow=ctx.createRadialGradient(540,600,20,540,600,650);glow.addColorStop(0,g+"48");glow.addColorStop(1,"#00000000");ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1350);ctx.save();ctx.strokeStyle=g;ctx.globalAlpha=.3;ctx.lineWidth=3;
 if(t.layout==="tech"||t.layout==="geo"){for(let x=60;x<1080;x+=90){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1350);ctx.stroke()}for(let y=60;y<1350;y+=90){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1080,y);ctx.stroke()}}
 else if(t.layout==="orbit"||t.layout==="luxury"){for(let r=260;r<600;r+=75){ctx.beginPath();ctx.arc(540,590,r,0,Math.PI*2);ctx.stroke()}}
