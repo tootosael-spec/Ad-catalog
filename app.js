@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),canvas=$("ad"),ctx=canvas.getContext("2d");
-let photo=null,cutout=null,photoFile=null,cutoutBlob=null,cutoutUrl=null,mode="smart";
+let photo=null,cutout=null,photoFile=null,cutoutBlob=null,cutoutUrl=null,mode="manual";
 let removeBackgroundFn=null;
 const palettes=[
 ["#101014","#292333","#f6c75b"],["#071426","#173b65","#75c9ff"],["#061b16","#155b43","#79e0a8"],["#250b12","#711c31","#ffb0a2"],["#081b32","#164f83","#55d7ff"],["#190c2c","#49216e","#d4a5ff"],["#101114","#33363d","#d6d9df"],["#21170f","#725039","#f1cf9b"],["#2b0808","#841d1d","#ffbd69"],["#062126","#12616b","#7ce6df"],["#1c2028","#596273","#e9edf5"],["#100d09","#49371c","#e9bd64"],["#082016","#245c37","#c1e88b"],["#0c1230","#303d80","#aab8ff"],["#201207","#67401f","#e9a45e"],["#2a1020","#773b60","#ffc0dc"],["#e9e5dc","#fffdf7","#b38a42"],["#091326","#1c3455","#c1a66b"],["#21130d","#74412c","#f2a36d"],["#171027","#3d2b66","#e8bd64"]];
