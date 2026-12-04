@@ -81,9 +81,13 @@ export async function removeProductBackground(image, onProgress) {
 
   for (let i = 0; i < plane; i++) {
     const p = i * 4;
-    input[i] = ((inputPixels[p] / 255) - mean[0]) / std[0];
-    input[plane + i] = ((inputPixels[p + 1] / 255) - mean[1]) / std[1];
-    input[plane * 2 + i] = ((inputPixels[p + 2] / 255) - mean[2]) / std[2];
+    const maxPixel = Math.max(1e-6, (() => { let m = 0; for (let j = 0; j < inputPixels.length; j += 4) m = Math.max(m, inputPixels[j] / 255, inputPixels[j + 1] / 255, inputPixels[j + 2] / 255); return m; })());
+    const r = (inputPixels[p] / 255) / maxPixel;
+    const g = (inputPixels[p + 1] / 255) / maxPixel;
+    const bl = (inputPixels[p + 2] / 255) / maxPixel;
+    input[i] = (r - mean[0]) / std[0];
+    input[plane + i] = (g - mean[1]) / std[1];
+    input[plane * 2 + i] = (bl - mean[2]) / std[2];
   }
 
   const tensor = new ort.Tensor("float32", input, [1, 3, 320, 320]);
