@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),canvas=$("ad"),ctx=canvas.getContext("2d");
-let photo=null,cutout=null,mode="smart";
-let removeProductBackground=null;
+let photo=null,cutout=null,photoFile=null,cutoutBlob=null,cutoutUrl=null,mode="smart";
+let removeBackgroundFn=null;
 const palettes=[
 ["#101014","#292333","#f6c75b"],["#071426","#173b65","#75c9ff"],["#061b16","#155b43","#79e0a8"],["#250b12","#711c31","#ffb0a2"],["#081b32","#164f83","#55d7ff"],["#190c2c","#49216e","#d4a5ff"],["#101114","#33363d","#d6d9df"],["#21170f","#725039","#f1cf9b"],["#2b0808","#841d1d","#ffbd69"],["#062126","#12616b","#7ce6df"],["#1c2028","#596273","#e9edf5"],["#100d09","#49371c","#e9bd64"],["#082016","#245c37","#c1e88b"],["#0c1230","#303d80","#aab8ff"],["#201207","#67401f","#e9a45e"],["#2a1020","#773b60","#ffc0dc"],["#e9e5dc","#fffdf7","#b38a42"],["#091326","#1c3455","#c1a66b"],["#21130d","#74412c","#f2a36d"],["#171027","#3d2b66","#e8bd64"]];
 const templates=[
@@ -32,26 +32,59 @@ function roundRect(x,y,w,h,r,color){
   ctx.fill();
 }
 function removeWhiteBackground(img){const max=1000,s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*s)),h=Math.max(1,Math.round(img.naturalHeight*s));const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;const x=tmp.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,w,h);let d;try{d=x.getImageData(0,0,w,h)}catch(e){return tmp}const p=d.data,n=w*h,seen=new Uint8Array(n),q=new Int32Array(n),bg=i=>{let k=i*4,r=p[k],g=p[k+1],b=p[k+2];return p[k+3]>10&&Math.min(r,g,b)>180&&Math.max(r,g,b)-Math.min(r,g,b)<65&&(r+g+b)/3>208};let head=0,tail=0;function add(i){if(i>=0&&i<n&&!seen[i]&&bg(i)){seen[i]=1;q[tail++]=i}}for(let xx=0;xx<w;xx++){add(xx);add((h-1)*w+xx)}for(let yy=1;yy<h-1;yy++){add(yy*w);add(yy*w+w-1)}while(head<tail){let i=q[head++],xx=i%w;if(xx)add(i-1);if(xx<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w)}for(let i=0;i<n;i++)if(seen[i])p[i*4+3]=0;x.putImageData(d,0,0);return tmp}
-async function loadProduct(img){
-  photo=img;
-  cutout=img;
-  if(!$("removeBg").checked){draw();return}
-  $("status").textContent="جارٍ تحميل أداة العزل المحلية لأول مرة… قد يستغرق ذلك بعض الوقت.";
-  $("removeBg").disabled=true;
+function loadProduct(file){
+  photoFile=file;
+  if(cutoutUrl){URL.revokeObjectURL(cutoutUrl);cutoutUrl=null}
+  cutoutBlob=null;
+  cutout=photo;
+  const url=URL.createObjectURL(file);
+  const im=new Image();
+  im.onload=()=>{photo=im;cutout=im;$("removeBgBtn").disabled=false;$("downloadCutout").disabled=true;$("status").textContent="تم تحميل صورة المنتج. اضغط «شيل الخلفية» لإزالة الخلفية." ;draw();URL.revokeObjectURL(url)};
+  im.onerror=()=>{$("status").textContent="تعذر فتح الصورة. جرّب صورة أخرى.";URL.revokeObjectURL(url)};
+  im.src=url;
+}
+async function removeBgNow(){
+  if(!photoFile){$("status").textContent="ارفع صورة المنتج أولاً.";return}
+  const button=$("removeBgBtn");
+  button.disabled=true;
+  $("downloadCutout").disabled=true;
+  $("status").textContent="جاري شيل الخلفية... انتظر. قد يستغرق أول استخدام وقتًا لتنزيل النموذج.";
   try{
-    if(!removeProductBackground){
-      const mod=await import("https://cdn.jsdelivr.net/gh/tootosael-spec/Ad-catalog@8d8204e63192147e7722c2576489cec56eb1f54b/background-removal.js");
-      removeProductBackground=mod.removeProductBackground;
+    if(!removeBackgroundFn){
+      const mod=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/dist/index.mjs");
+      removeBackgroundFn=mod.removeBackground||mod.default;
+      if(typeof removeBackgroundFn!=="function")throw new Error("لم يتم العثور على دالة إزالة الخلفية في المكتبة.");
     }
-    cutout=await removeProductBackground(img,p=>{$("status").textContent=p>0?"جارٍ تنزيل نموذج العزل: "+p+"%":"جارٍ تجهيز نموذج العزل المحلي…"});
-    $("status").textContent="تم عزل المنتج على جهازك. لم تُرسل الصورة إلى الخادم.";
-  }catch(error){
-    console.error(error);
-    cutout=photo;
-    $("status").textContent="تعذر عزل المنتج؛ أبقينا الصورة الأصلية دون تغيير. تحقق من الاتصال ثم أعد المحاولة. "+(error?.message||"");
-  }finally{
-    $("removeBg").disabled=false;
+    const blob=await removeBackgroundFn(photoFile,{
+      model:"isnet_quint8",
+      output:{format:"image/png",type:"foreground"},
+      progress:(key,current,total)=>{
+        if(total>0){
+          const pct=Math.min(100,Math.round(current/total*100));
+          $("status").textContent="جاري شيل الخلفية... تنزيل مكونات الذكاء الاصطناعي: "+pct+"%";
+        }else{
+          $("status").textContent="جاري شيل الخلفية... انتظر، تتم المعالجة على جهازك.";
+        }
+      }
+    });
+    if(!(blob instanceof Blob)||blob.size===0)throw new Error("لم تُنتج المكتبة صورة صالحة.");
+    cutoutBlob=blob;
+    if(cutoutUrl)URL.revokeObjectURL(cutoutUrl);
+    cutoutUrl=URL.createObjectURL(blob);
+    const resultImage=new Image();
+    await new Promise((resolve,reject)=>{resultImage.onload=resolve;resultImage.onerror=reject;resultImage.src=cutoutUrl});
+    cutout=resultImage;
+    $("downloadCutout").disabled=false;
+    $("status").textContent="تمت إزالة الخلفية بنجاح. المنتج الآن شفاف وجاهز للإعلان.";
     draw();
+  }catch(error){
+    console.error("IMG.LY background removal failed:",error);
+    cutout=photo;
+    cutoutBlob=null;
+    $("status").textContent="تعذر إزالة الخلفية. لم نغيّر الصورة الأصلية. تحقق من الاتصال أو ذاكرة الجوال ثم أعد المحاولة. "+(error?.message||"");
+    draw();
+  }finally{
+    button.disabled=!photoFile;
   }
 }
 function drawBackground(t){const [a,b,g]=palettes[t.p],grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,a);grad.addColorStop(.55,b);grad.addColorStop(1,a);ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);let glow=ctx.createRadialGradient(540,600,20,540,600,650);glow.addColorStop(0,g+"48");glow.addColorStop(1,"#00000000");ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1350);ctx.save();ctx.strokeStyle=g;ctx.globalAlpha=.3;ctx.lineWidth=3;
@@ -72,11 +105,12 @@ drawProduct(t);
 if(t.layout==="split"){roundRect(65,1000,950,250,28,g+"ee");ctx.fillStyle="#17120b"}else if(t.layout==="soft"){roundRect(100,1000,880,245,55,"#ffffffd9");ctx.fillStyle="#39283b"}else if(t.layout==="white"){roundRect(110,1000,860,240,26,"#f2eadb");ctx.fillStyle="#29251e"}else if(t.layout==="sale"||t.layout==="burst"){roundRect(100,1000,880,250,24,"#fff");ctx.fillStyle="#9e111b"}else{roundRect(120,1000,840,245,24,g);ctx.fillStyle=light?"#29251e":"#17120b"}
 ctx.font="bold 38px sans-serif";ctx.textAlign="center";ctx.fillText(tag,540,1060,800);if(old){ctx.fillStyle=t.layout==="sale"?"#777":(light?"#655":"#ffffffc9");ctx.font="bold 31px sans-serif";ctx.fillText("بدلاً من "+old+" ر.س",540,1115);ctx.strokeStyle="#e34b4b";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(390,1105);ctx.lineTo(690,1105);ctx.stroke()}
 ctx.font="bold 70px sans-serif";ctx.fillStyle=t.layout==="sale"?"#bd1723":(light?"#29251e":"#17120b");ctx.fillText(now?now+" ر.س":"سعر العرض",540,1200);ctx.fillStyle=light?"#655":"#ffffffbb";ctx.font="24px sans-serif";ctx.fillText("سارع بالاستفادة من العرض",540,1310)}
-["name","store","oldPrice","newPrice","tagline","template","removeBg","category"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="category"&&mode==="smart")$("smartHint").textContent="تم اختيار قالب "+templates[selected()].name+" تلقائيًا حسب نوع المنتج.";draw()}));
-$("photo").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>loadProduct(im);im.src=URL.createObjectURL(f)});
-$("removeBg").addEventListener("change",()=>{if(photo)loadProduct(photo)});
+["name","store","oldPrice","newPrice","tagline","template","category"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="category"&&mode==="smart")$("smartHint").textContent="تم اختيار قالب "+templates[selected()].name+" تلقائيًا حسب نوع المنتج.";draw()}));
+$("photo").addEventListener("change",e=>{const f=e.target.files[0];if(f)loadProduct(f)});
+$("removeBgBtn").addEventListener("click",removeBgNow);
+$("downloadCutout").addEventListener("click",()=>{if(!cutoutBlob)return;const url=URL.createObjectURL(cutoutBlob);const link=document.createElement("a");link.href=url;link.download="product-transparent.png";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$("status").textContent="تم تنزيل صورة المنتج بصيغة PNG شفافة."});
 $("download").onclick=()=>{draw();const a=document.createElement("a");a.download="ونسعر-اعلان.png";a.href=canvas.toDataURL("image/png");a.click();$("status").textContent="تم تجهيز الإعلان بجودة عالية."};
 $("share").onclick=()=>{draw();canvas.toBlob(async blob=>{const file=new File([blob],"wensaer-ad.png",{type:"image/png"});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:"إعلان المنتج"});$("status").textContent="تم فتح نافذة المشاركة."}catch(e){}}else{$("download").click();$("status").textContent="نزّل الصورة ثم شاركها عبر واتساب."}},"image/png")};
-$("save").onclick=()=>{try{localStorage.setItem("ad-catalog-settings",JSON.stringify({name:$("name").value,store:$("store").value,old:$("oldPrice").value,now:$("newPrice").value,tag:$("tagline").value,t:$("template").value,category:$("category").value,mode,removeBg:$("removeBg").checked}));$("status").textContent="تم حفظ بيانات التصميم على جهازك."}catch(e){$("status").textContent="تعذر الحفظ في مساحة المتصفح."}};
-try{const s=JSON.parse(localStorage.getItem("ad-catalog-settings")||"null");if(s){$("name").value=s.name||"";$("store").value=s.store||"";$("oldPrice").value=s.old||"";$("newPrice").value=s.now||"";$("tagline").value=s.tag||$("tagline").value;$("template").value=s.t||0;$("category").value=s.category||"grocery";$("removeBg").checked=s.removeBg!==false;setMode(s.mode==="manual"?"manual":"smart")}}catch(e){}
+$("save").onclick=()=>{try{localStorage.setItem("ad-catalog-settings",JSON.stringify({name:$("name").value,store:$("store").value,old:$("oldPrice").value,now:$("newPrice").value,tag:$("tagline").value,t:$("template").value,category:$("category").value,mode}));$("status").textContent="تم حفظ بيانات التصميم على جهازك."}catch(e){$("status").textContent="تعذر الحفظ في مساحة المتصفح."}};
+try{const s=JSON.parse(localStorage.getItem("ad-catalog-settings")||"null");if(s){$("name").value=s.name||"";$("store").value=s.store||"";$("oldPrice").value=s.old||"";$("newPrice").value=s.now||"";$("tagline").value=s.tag||$("tagline").value;$("template").value=s.t||0;$("category").value=s.category||"grocery";setMode(s.mode==="manual"?"manual":"smart")}}catch(e){}
 draw();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
