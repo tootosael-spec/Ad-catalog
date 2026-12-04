@@ -51,7 +51,7 @@ async function removeBgNow(){
   $("status").textContent="جاري شيل الخلفية... انتظر. قد يستغرق أول استخدام وقتًا لتنزيل النموذج.";
   try{
     if(!removeBackgroundFn){
-      const mod=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/dist/index.mjs");
+      const mod=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
       removeBackgroundFn=mod.removeBackground||mod.default;
       if(typeof removeBackgroundFn!=="function")throw new Error("لم يتم العثور على دالة إزالة الخلفية في المكتبة.");
     }
