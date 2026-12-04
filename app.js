@@ -51,11 +51,12 @@ async function removeBgNow(){
   $("status").textContent="جاري شيل الخلفية... انتظر. قد يستغرق أول استخدام وقتًا لتنزيل النموذج.";
   try{
     if(!removeBackgroundFn){
-      const mod=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
+      const mod=await import("https://esm.sh/@imgly/background-removal@1.5.5?bundle");
       removeBackgroundFn=mod.removeBackground||mod.default;
       if(typeof removeBackgroundFn!=="function")throw new Error("لم يتم العثور على دالة إزالة الخلفية في المكتبة.");
     }
     const blob=await removeBackgroundFn(photoFile,{
+      publicPath:"https://staticimgly.com/@imgly/background-removal-data/1.5.5/dist/",
       model:"isnet_quint8",
       output:{format:"image/png"},
       progress:(key,current,total)=>{
