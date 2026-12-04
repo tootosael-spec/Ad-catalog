@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><meta name="description" content="صمّم إعلان منتجك وشاركه عبر واتساب">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css"><title>ونسعّر | صانع الإعلانات</title>
+</head>
+<body>
+<header><div class="brand">✦ ونسعّر</div><span>صانع إعلانات المنتجات</span></header>
+<main>
+<section class="panel controls">
+<h1>اصنع إعلانك في ثوانٍ</h1>
+<label>صورة المنتج<input id="photo" type="file" accept="image/*"></label>
+<div class="grid">
+<label>اسم المنتج<input id="name" placeholder="مثال: قهوة عربية"></label>
+<label>اسم المتجر (اختياري)<input id="store" placeholder="اسم متجرك"></label>
+<label>السعر قبل العرض<input id="oldPrice" type="number" min="0" placeholder="30"></label>
+<label>السعر بعد العرض<input id="newPrice" type="number" min="0" placeholder="20"></label>
+</div>
+<label>عبارة العرض<input id="tagline" value="عرض خاص لفترة محدودة"></label>
+<div class="grid">
+<label>القالب<select id="template"></select></label>
+<label>لون الإعلان<input id="accent" type="color" value="#f5b700"></label>
+</div>
+<div class="actions"><button id="download">تنزيل الإعلان PNG</button><button id="share" class="secondary">مشاركة واتساب</button><button id="save" class="secondary">حفظ التصميم</button></div>
+<p id="status" aria-live="polite"></p>
+</section>
+<section class="preview"><h2>المعاينة المباشرة</h2><canvas id="ad" width="1080" height="1350"></canvas></section>
+</main>
+<footer>تصميمك يبقى على جهازك — لا نرفع صورك إلى أي خادم.</footer>
+<script src="app.js"></script>
+</body></html>
