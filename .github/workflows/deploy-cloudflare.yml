@@ -21,7 +21,9 @@ jobs:
           node-version: 20
 
       - name: Build Tailwind CSS v4.3.5
-        run: npx --yes --package=tailwindcss@4.3.5 --package=@tailwindcss/cli@4.3.5 tailwindcss -i ./tailwind.css -o ./style.css --minify
+        run: |
+          npm install --no-save --no-package-lock tailwindcss@4.3.5 @tailwindcss/cli@4.3.5
+          npx tailwindcss -i ./tailwind.css -o ./style.css --minify
 
       - name: Deploy static PWA to Cloudflare Workers
         run: npx --yes wrangler@4 deploy
